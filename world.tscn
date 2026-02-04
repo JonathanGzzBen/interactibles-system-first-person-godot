@@ -81,6 +81,7 @@ shape = SubResource("SphereShape3D_fj7yv")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.3988857, 2)
 script = ExtResource("4_aqk2v")
 prompt_message = "Toggle Apple"
+prompt_input = "interact_secondary"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactibles/BlackBox"]
 shape = SubResource("BoxShape3D_tlwt5")
