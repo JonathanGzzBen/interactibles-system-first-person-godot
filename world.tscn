@@ -1,0 +1,94 @@
+[gd_scene load_steps=15 format=3 uid="uid://bj4g7vtlfahml"]
+
+[ext_resource type="PackedScene" uid="uid://cc1m2a1obsyn4" path="res://addons/fpc/character.tscn" id="1_fj7yv"]
+[ext_resource type="Script" uid="uid://gg2im1oxocrq" path="res://apple.gd" id="2_fj7yv"]
+[ext_resource type="Script" uid="uid://dak5eb3w0pcly" path="res://table.gd" id="2_tlwt5"]
+[ext_resource type="Script" uid="uid://brqhwmom3vjny" path="res://black_box.gd" id="4_aqk2v"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_gv5m4"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_f3sb7"]
+sky_material = SubResource("ProceduralSkyMaterial_gv5m4")
+
+[sub_resource type="Environment" id="Environment_fj7yv"]
+background_mode = 2
+sky = SubResource("Sky_f3sb7")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f3sb7"]
+albedo_color = Color(0.7882353, 0.7647059, 0.22352941, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fj7yv"]
+albedo_color = Color(0.84641963, 0, 0.12940124, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_f3sb7"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_fj7yv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tlwt5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tlwt5"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqk2v"]
+
+[node name="World" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_fj7yv")
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Terrain"]
+use_collision = true
+size = Vector3(10, 0.1, 10)
+
+[node name="Character" parent="." instance=ExtResource("1_fj7yv")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 0, 0.05035746, 0)
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Table" type="CSGBox3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9445326, 0.39888573, 0)
+material_override = SubResource("StandardMaterial3D_f3sb7")
+use_collision = true
+size = Vector3(1, 1, 5)
+script = ExtResource("2_tlwt5")
+
+[node name="Interactibles" type="Node3D" parent="."]
+
+[node name="Apple" type="StaticBody3D" parent="Interactibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.3219409, 0)
+script = ExtResource("2_fj7yv")
+prompt_message = "Toggle Table"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Interactibles/Apple"]
+material_override = SubResource("StandardMaterial3D_fj7yv")
+mesh = SubResource("SphereMesh_f3sb7")
+skeleton = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactibles/Apple"]
+shape = SubResource("SphereShape3D_fj7yv")
+
+[node name="BlackBox" type="StaticBody3D" parent="Interactibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.3988857, 2)
+script = ExtResource("4_aqk2v")
+prompt_message = "Toggle Apple"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactibles/BlackBox"]
+shape = SubResource("BoxShape3D_tlwt5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Interactibles/BlackBox"]
+material_override = SubResource("StandardMaterial3D_tlwt5")
+mesh = SubResource("BoxMesh_aqk2v")
+
+[connection signal="interacted" from="Interactibles/Apple" to="Objects/Table" method="_on_apple_interacted"]
+[connection signal="interacted" from="Interactibles/Apple" to="Interactibles/Apple" method="_on_interacted"]
+[connection signal="interacted" from="Interactibles/BlackBox" to="Interactibles/Apple" method="_on_black_box_interacted"]
